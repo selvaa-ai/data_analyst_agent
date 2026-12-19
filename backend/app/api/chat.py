@@ -1,0 +1,31 @@
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from app.agent.graph import prep_graph, chat_graph
+
+router = APIRouter()
+
+class ChatBody(BaseModel):
+    session_id: str
+    question: str
+
+@router.post("/chat")
+def chat(body: ChatBody):
+    config = {"configurable": {"thread_id": body.session_id}}
+    snapshot = prep_graph.get_state(config)
+    if not snapshot.values:
+        raise HTTPException(404, "Session not found")
+    if snapshot.next:
+        raise HTTPException(409, "Approve or reject cleaning first")
+
+    out = chat_graph.invoke({
+        "file_path": snapshot.values["file_path"],
+        "schema": snapshot.values["schema"],
+        "question": body.question,
+    })
+    return {
+        "answer": out["answer"],
+        "code": out["code"],
+        "chart": out.get("chart"),
+        "table": out.get("table"),
+        "error": out.get("error") or None,
+    }
