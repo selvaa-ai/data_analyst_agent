@@ -1,10 +1,11 @@
 import pandas as pd
-from app.agent.prompts import CODE_PROMPT, FIX_PROMPT
+from app.agent.prompts import CODE_PROMPT, FIX_PROMPT, EXPLAIN_PROMPT
 from app.services.llm import call_llm, clean_code
 from langgraph.types import interrupt
 from app.agent.state import AgentState
 from app.services.profiler import load_file, get_schema, detect_issues
 from app.services.cleaner import clean_data
+from app.services.charts import result_to_table, build_chart
 
 def load_and_profile(state: AgentState) -> dict:
     df = load_file(state["file_path"])
@@ -39,10 +40,9 @@ def run_code(state: AgentState) -> dict:
         result = scope.get("result")
         if result is None:
             raise ValueError("Code did not set the `result` variable.")
-        return {"result": str(result), "error": ""}
+        return {"result": str(result), "table": result_to_table(result), "error": ""}
     except Exception as e:
-        return {"error": f"{type(e).__name__}: {e}"}
-
+        return {"table": None, "error": f"{type(e).__name__}: {e}"}
 def fix_code(state: AgentState) -> dict:
     prompt = FIX_PROMPT.format(
         schema=state["schema"],
@@ -51,3 +51,11 @@ def fix_code(state: AgentState) -> dict:
         error=state["error"],
     )
     return {"code": clean_code(call_llm(prompt)), "retries": state["retries"] + 1}    
+def explain(state: AgentState) -> dict:
+    if state.get("error"):
+        return {"answer": "Sorry, I could not answer this after 3 attempts. Please rephrase the question."}
+    prompt = EXPLAIN_PROMPT.format(question=state["question"], result=state["result"])
+    return {"answer": call_llm(prompt).strip()}
+
+def make_chart(state: AgentState) -> dict:
+    return {"chart": build_chart(state.get("table"))}

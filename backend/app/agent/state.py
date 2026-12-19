@@ -11,3 +11,5 @@ class AgentState(TypedDict, total=False):
     retries: int            # fix attempts used
     result: Any             # code output
     answer: str             # final explanation
+    table: dict
+    chart: dict

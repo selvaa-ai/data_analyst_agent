@@ -10,4 +10,4 @@ for approve, tid in [(True, "t1"), (False, "t2")]:
         config,
     )
     out = graph.invoke(Command(resume=approve), config)
-    print(f"approved={approve} | result={out['result']} | retries={out['retries']} | error={out['error']!r}")
+    print(f"code={out['code']}\nresult={out['result']}\nanswer={out['answer']}")
