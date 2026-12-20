@@ -26,6 +26,8 @@ def build_chart(table: dict | None) -> dict | None:
     if not y_cols:
         return None
     y = y_cols[0]
+    if (df[y].fillna(0) == 0).all():
+        return None
 
     is_date = False
     if df[x].dtype == object:
@@ -37,4 +39,6 @@ def build_chart(table: dict | None) -> dict | None:
 
     fig = px.line(df, x=x, y=y, markers=True) if is_date else px.bar(df, x=x, y=y)
     fig.update_layout(template="plotly_white", title=f"{y} by {x}")
+    fig.update_xaxes(showgrid=True)
+    fig.update_yaxes(showgrid=True, gridcolor="#d0d0d0")
     return json.loads(fig.to_json())
