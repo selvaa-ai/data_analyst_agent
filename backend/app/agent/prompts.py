@@ -61,3 +61,22 @@ Rules:
 
 Output: plain text only.
 """
+
+ROUTER_PROMPT = """
+You are a classifier. Decide the type of the question.
+
+Question:
+{question}
+
+Rules:
+- Reply "data" if the question needs calculation on the data (totals, averages, counts, trends).
+- Reply "issues" if the question is about data quality (missing values, duplicates, errors, wrong formats).
+- If you are not sure, reply "data".
+
+Examples:
+"Which region has the highest sales?" -> data
+"What are the missing values?" -> issues
+"எந்த product அதிகம் விற்பனை?" -> data
+
+Output: only one word, "data" or "issues". No punctuation.
+"""

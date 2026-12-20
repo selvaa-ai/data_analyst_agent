@@ -13,3 +13,4 @@ class AgentState(TypedDict, total=False):
     answer: str             # final explanation
     table: dict
     chart: dict
+    route: str

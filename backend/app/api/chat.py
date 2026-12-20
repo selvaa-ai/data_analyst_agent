@@ -20,11 +20,12 @@ def chat(body: ChatBody):
     out = chat_graph.invoke({
         "file_path": snapshot.values["file_path"],
         "schema": snapshot.values["schema"],
+        "issues": snapshot.values.get("issues", []),
         "question": body.question,
     })
     return {
         "answer": out["answer"],
-        "code": out["code"],
+        "code": out.get("code"),
         "chart": out.get("chart"),
         "table": out.get("table"),
         "error": out.get("error") or None,

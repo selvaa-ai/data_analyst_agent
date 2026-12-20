@@ -1,0 +1,22 @@
+[
+  {"question": "What is the total revenue?", "truth": "result = (df['quantity'] * df['price']).sum()"},
+  {"question": "Which region has the highest total revenue?", "truth": "result = (df['quantity'] * df['price']).groupby(df['region']).sum().idxmax()"},
+  {"question": "Which region has the lowest total revenue?", "truth": "result = (df['quantity'] * df['price']).groupby(df['region']).sum().idxmin()"},
+  {"question": "How many orders are there in total?", "truth": "result = len(df)"},
+  {"question": "What is the average price?", "truth": "result = df['price'].mean()"},
+  {"question": "Which product sold the most units?", "truth": "result = df.groupby('product')['quantity'].sum().idxmax()"},
+  {"question": "What is the total quantity sold?", "truth": "result = df['quantity'].sum()"},
+  {"question": "How many orders are from South?", "truth": "result = (df['region'] == 'South').sum()"},
+  {"question": "What is the highest price?", "truth": "result = df['price'].max()"},
+  {"question": "What is the average quantity per order?", "truth": "result = df['quantity'].mean()"},
+  {"question": "How many unique products are there?", "truth": "result = df['product'].nunique()"},
+  {"question": "What is the total revenue from Laptop?", "truth": "l = df[df['product'] == 'Laptop']; result = (l['quantity'] * l['price']).sum()"},
+  {"question": "Which product has the highest total revenue?", "truth": "result = (df['quantity'] * df['price']).groupby(df['product']).sum().idxmax()"},
+  {"question": "How many orders have quantity greater than 5?", "truth": "result = (df['quantity'] > 5).sum()"},
+  {"question": "Which region has the most orders?", "truth": "result = df['region'].value_counts().idxmax()"},
+  {"question": "What is the average revenue per order?", "truth": "result = (df['quantity'] * df['price']).mean()"},
+  {"question": "What is the total revenue in North?", "truth": "n = df[df['region'] == 'North']; result = (n['quantity'] * n['price']).sum()"},
+  {"question": "How many orders were placed in January 2024?", "truth": "d = pd.to_datetime(df['date']); result = ((d.dt.year == 2024) & (d.dt.month == 1)).sum()"},
+  {"question": "What is the maximum quantity in a single order?", "truth": "result = df['quantity'].max()"},
+  {"question": "Which product has the lowest average price?", "truth": "result = df.groupby('product')['price'].mean().idxmin()"}
+]

@@ -1,11 +1,12 @@
 import pandas as pd
-from app.agent.prompts import CODE_PROMPT, FIX_PROMPT, EXPLAIN_PROMPT
+from app.agent.prompts import CODE_PROMPT, FIX_PROMPT, EXPLAIN_PROMPT, ROUTER_PROMPT
 from app.services.llm import call_llm, clean_code
 from langgraph.types import interrupt
 from app.agent.state import AgentState
 from app.services.profiler import load_file, get_schema, detect_issues
 from app.services.cleaner import clean_data
 from app.services.charts import result_to_table, build_chart
+from app.services.sandbox import safe_exec
 
 def load_and_profile(state: AgentState) -> dict:
     df = load_file(state["file_path"])
@@ -34,15 +35,14 @@ def generate_code(state: AgentState) -> dict:
 
 def run_code(state: AgentState) -> dict:
     df = load_file(state["file_path"])
-    scope = {"df": df.copy(), "pd": pd}
     try:
-        exec(state["code"], scope)
-        result = scope.get("result")
+        result = safe_exec(state["code"], df)
         if result is None:
             raise ValueError("Code did not set the `result` variable.")
         return {"result": str(result), "table": result_to_table(result), "error": ""}
     except Exception as e:
         return {"table": None, "error": f"{type(e).__name__}: {e}"}
+    
 def fix_code(state: AgentState) -> dict:
     prompt = FIX_PROMPT.format(
         schema=state["schema"],
@@ -59,3 +59,21 @@ def explain(state: AgentState) -> dict:
 
 def make_chart(state: AgentState) -> dict:
     return {"chart": build_chart(state.get("table"))}
+
+def route_question(state: AgentState) -> dict:
+    label = call_llm(ROUTER_PROMPT.format(question=state["question"])).strip().lower()
+    return {"route": "issues" if "issues" in label else "data"}
+
+def answer_issues(state: AgentState) -> dict:
+    issues = state.get("issues") or []
+    if not issues:
+        return {"answer": "No data issues were found in this file."}
+    lines = [
+        f"- {i['type'].replace('_', ' ')}"
+        + (f" in {i['column']}" if i["column"] else "")
+        + f" ({i['count']})"
+        for i in issues
+    ]
+    cleaned = "_clean" in state["file_path"]
+    title = "Data issues found and fixed:" if cleaned else "Data issues found (not cleaned):"
+    return {"answer": title + "\n" + "\n".join(lines)}

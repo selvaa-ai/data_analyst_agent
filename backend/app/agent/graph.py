@@ -3,6 +3,7 @@ from app.agent.state import AgentState
 from app.agent.nodes import (
     load_and_profile, find_issues, ask_permission, clean,
     generate_code, run_code, fix_code, make_chart, explain,
+    route_question, answer_issues,
 )
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -15,6 +16,9 @@ def route_after_run(state: AgentState) -> str:
     if not state.get("error"):
         return "done"
     return "fix" if state["retries"] < 3 else "done"
+
+def route_by_type(state: AgentState) -> str:
+    return state["route"]
 
 def build_prep_graph(checkpointer):
     g = StateGraph(AgentState)
@@ -40,7 +44,14 @@ def build_chat_graph():
     g.add_node("make_chart", make_chart)
     g.add_node("explain", explain)
 
-    g.add_edge(START, "generate_code")
+    g.add_node("route_question", route_question)
+    g.add_node("answer_issues", answer_issues)
+
+    g.add_edge(START, "route_question")
+    g.add_conditional_edges(
+        "route_question", route_by_type, {"data": "generate_code", "issues": "answer_issues"}
+    )
+    g.add_edge("answer_issues", END)
     g.add_edge("generate_code", "run_code")
     g.add_conditional_edges(
         "run_code", route_after_run, {"fix": "fix_code", "done": "make_chart"}
