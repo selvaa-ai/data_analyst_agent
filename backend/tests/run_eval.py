@@ -36,7 +36,11 @@ if __name__ == "__main__":
         exec(q["truth"], scope)
         truth = scope["result"]
         truth = truth.item() if hasattr(truth, "item") else truth
-        state = answer_question(q["question"])
+        try:
+            state = answer_question(q["question"])
+        except RuntimeError:
+            print(f"\nSTOPPED at question {i} (LLM quota). Resume: python -m tests.run_eval {i} {end}")
+            break
         ok = not state["error"] and matches(truth, state["result"])
         passed += ok
         print(f"{i:>2} {'PASS' if ok else 'FAIL'} | {q['question']} | truth={truth}")

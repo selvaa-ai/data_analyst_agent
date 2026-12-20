@@ -13,7 +13,8 @@ Rules:
 - Use only column names that exist in the schema.
 - Store the final answer in a variable named `result`.
 - Do not print anything. Do not read or write files.
-- The result must include supporting values, such as totals per group sorted in descending order, not only a single label. Never end with idxmax() or max() alone.
+- If the question asks for a single value (a count, total, average, maximum or minimum), store only that number in `result`.
+- If the question asks "which" or asks for a comparison or ranking, store a table of values per group sorted in descending order, not only the label.
 Output: only Python code. No markdown, no explanation.
 """
 
