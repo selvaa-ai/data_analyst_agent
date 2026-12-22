@@ -31,7 +31,7 @@ def call_llm(prompt: str, retries: int = 3) -> str:
             except genai.errors.ClientError as e:
                 if e.code == 429:
                     print(f"{model} quota exhausted, switching model")
-                    exhausted.add(model)
+                    exhausted.add(model) 
                     break
                 raise
             except (genai.errors.ServerError, httpx.TransportError) as e:

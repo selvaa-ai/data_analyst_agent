@@ -17,12 +17,16 @@ def chat(body: ChatBody):
     if snapshot.next:
         raise HTTPException(409, "Approve or reject cleaning first")
 
-    out = chat_graph.invoke({
-        "file_path": snapshot.values["file_path"],
-        "schema": snapshot.values["schema"],
-        "issues": snapshot.values.get("issues", []),
-        "question": body.question,
-    })
+    try:
+        out = chat_graph.invoke({
+            "file_path": snapshot.values["file_path"],
+            "schema": snapshot.values["schema"],
+            "issues": snapshot.values.get("issues", []),
+            "question": body.question,
+        })
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    
     return {
         "answer": out["answer"],
         "code": out.get("code"),

@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+uploads/
+tests/
+*.csv
+*.html
+day2.py
+prompts_day2.py
+test_*.py
+node_modules
+dist

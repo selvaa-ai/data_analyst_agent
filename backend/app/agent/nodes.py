@@ -60,9 +60,15 @@ def explain(state: AgentState) -> dict:
 def make_chart(state: AgentState) -> dict:
     return {"chart": build_chart(state.get("table"))}
 
+ISSUE_WORDS = ("missing", "null", "duplicate", "issue", "error", "quality")
+
 def route_question(state: AgentState) -> dict:
-    label = call_llm(ROUTER_PROMPT.format(question=state["question"])).strip().lower()
-    return {"route": "issues" if "issues" in label else "data"}
+    try:
+        label = call_llm(ROUTER_PROMPT.format(question=state["question"])).strip().lower()
+        return {"route": "issues" if "issues" in label else "data"}
+    except RuntimeError:  # LLM unavailable: fall back to keywords
+        q = state["question"].lower()
+        return {"route": "issues" if any(w in q for w in ISSUE_WORDS) else "data"}
 
 def answer_issues(state: AgentState) -> dict:
     issues = state.get("issues") or []

@@ -2,3 +2,9 @@ pandas
 openpyxl
 python-dotenv
 google-genai
+langgraph
+plotly
+fastapi
+uvicorn
+python-multipart
+pydantic-settings
