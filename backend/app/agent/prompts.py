@@ -70,13 +70,16 @@ Question:
 {question}
 
 Rules:
-- Reply "data" if the question needs calculation on the data (totals, averages, counts, trends).
-- Reply "issues" if the question is about data quality (missing values, duplicates, errors, wrong formats).
+- Reply "issues" only if the user asks for a general overview or list of all data problems.
+- Reply "data" for any specific question, even if it mentions missing values or duplicates (which column, how many, which rows, percentages).
 - If you are not sure, reply "data".
 
 Examples:
+"What are the data issues?" -> issues
+"List all problems in my data" -> issues
+"Which column has the most missing values?" -> data
+"How many duplicate rows are there?" -> data
 "Which region has the highest sales?" -> data
-"What are the missing values?" -> issues
 "எந்த product அதிகம் விற்பனை?" -> data
 
 Output: only one word, "data" or "issues". No punctuation.

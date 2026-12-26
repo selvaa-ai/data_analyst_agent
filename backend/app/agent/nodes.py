@@ -60,7 +60,7 @@ def explain(state: AgentState) -> dict:
 def make_chart(state: AgentState) -> dict:
     return {"chart": build_chart(state.get("table"))}
 
-ISSUE_WORDS = ("missing", "null", "duplicate", "issue", "error", "quality")
+ISSUE_WORDS = ("what are the issues", "data issues", "data quality", "list all problems")
 
 def route_question(state: AgentState) -> dict:
     try:
