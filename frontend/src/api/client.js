@@ -1,32 +1,25 @@
-const BASE = "http://127.0.0.1:8000/api";
+import axios from "axios";
 
-async function request(path, options) {
-  const res = await fetch(`${BASE}${path}`, options);
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `Request failed (${res.status})`);
-  }
-  return res.json();
-}
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
 
-function postJson(path, body) {
-  return request(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+api.interceptors.response.use(
+  (res) => res.data,
+  (err) => Promise.reject(new Error(err.response?.data?.detail || err.message))
+);
+
+export function uploadFile(file, onProgress) {
+  const form = new FormData();
+  form.append("file", file);
+  return api.post("/upload", form, {
+    onUploadProgress: (e) =>
+      e.total && onProgress?.(Math.round((e.loaded * 100) / e.total)),
   });
 }
 
-export function uploadFile(file) {
-  const form = new FormData();
-  form.append("file", file);
-  return request("/upload", { method: "POST", body: form });
-}
+export const approveCleaning = (sessionId, approved) =>
+  api.post("/approve", { session_id: sessionId, approved });
 
-export function approveCleaning(sessionId, approved) {
-  return postJson("/approve", { session_id: sessionId, approved });
-}
+export const getReview = (sessionId) => api.get(`/review/${sessionId}`);
 
-export function askQuestion(sessionId, question) {
-  return postJson("/chat", { session_id: sessionId, question });
-}
+export const askQuestion = (sessionId, question) =>
+  api.post("/chat", { session_id: sessionId, question });

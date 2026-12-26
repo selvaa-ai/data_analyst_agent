@@ -5,9 +5,10 @@ from pydantic import BaseModel
 from langgraph.types import Command
 from app.core.config import settings
 from app.agent.graph import prep_graph
+from app.services.profiler import load_file, review_stats
 
 router = APIRouter()
-ALLOWED = (".csv", ".xlsx", ".xls")
+ALLOWED = (".csv", ".xlsx", ".xls", ".json")
 
 class ApproveBody(BaseModel):
     session_id: str
@@ -17,7 +18,7 @@ class ApproveBody(BaseModel):
 def upload(file: UploadFile = File(...)):
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in ALLOWED:
-        raise HTTPException(400, "Only CSV/Excel supported")
+        raise HTTPException(400, "Only CSV, Excel or JSON supported")
 
     session_id = uuid.uuid4().hex
     path = settings.upload_dir / f"{session_id}{suffix}"
@@ -34,3 +35,11 @@ def approve(body: ApproveBody):
         raise HTTPException(404, "Session not found")
     out = prep_graph.invoke(Command(resume=body.approved), config)
     return {"cleaned": body.approved, "schema": out["schema"]}
+
+@router.get("/review/{session_id}")
+def review(session_id: str):
+    config = {"configurable": {"thread_id": session_id}}
+    values = prep_graph.get_state(config).values
+    if not values:
+        raise HTTPException(404, "Session not found")
+    return review_stats(load_file(values["file_path"]))
